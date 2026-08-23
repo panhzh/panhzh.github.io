@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30W QR反激 × 应用电磁学 — 学习进度监督台</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --line:#e2e8f0;
+    --ink:#0f172a; --muted:#64748b;
+    --blue:#2563eb; --blue-bg:#eff6ff;
+    --green:#16a34a; --green-bg:#f0fdf4;
+    --orange:#ea580c; --orange-bg:#fff7ed;
+    --red:#dc2626; --red-bg:#fef2f2;
+    --radius:12px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; padding-bottom:60px;}
+  header{background:linear-gradient(120deg,#1e3a8a,#2563eb 60%,#3b82f6); color:#fff; padding:22px 28px; box-shadow:0 2px 10px rgba(30,58,138,.25);}
+  header h1{font-size:22px; font-weight:700; letter-spacing:.5px;}
+  header .sub{font-size:13px; opacity:.85; margin-top:4px;}
+  .hdr-row{display:flex; flex-wrap:wrap; gap:18px; align-items:center; margin-top:12px;}
+  .hdr-pill{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); padding:6px 14px; border-radius:999px; font-size:13px;}
+  .hdr-pill b{font-size:16px;}
+  .bigbar{flex:1; min-width:220px; background:rgba(255,255,255,.2); height:18px; border-radius:999px; overflow:hidden;}
+  .bigbar>div{height:100%; background:linear-gradient(90deg,#fbbf24,#f59e0b); width:0%; transition:width .4s; border-radius:999px;}
+  nav{display:flex; gap:8px; padding:12px 28px 0; flex-wrap:wrap; position:sticky; top:0; background:var(--bg); z-index:10;}
+  nav button{border:1px solid var(--line); background:var(--card); color:var(--muted); padding:8px 18px; border-radius:999px; cursor:pointer; font-size:14px; transition:.15s;}
+  nav button.active{background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600;}
+  main{max-width:1080px; margin:18px auto 0; padding:0 28px;}
+  section.tab{display:none;}
+  section.tab.active{display:block; animation:fade .25s;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1;}}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:16px;}
+  .card h2{font-size:16px; margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+  .card h2 .tag{font-size:11px; color:var(--muted); font-weight:400;}
+  .grid3{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px;}
+  .stat .label{font-size:13px; color:var(--muted);}
+  .stat .num{font-size:30px; font-weight:800; margin:2px 0;}
+  .stat .bar{height:8px; background:#e8edf3; border-radius:999px; overflow:hidden; margin-top:8px;}
+  .stat .bar>div{height:100%; border-radius:999px; background:var(--blue); width:0; transition:.4s;}
+  .stat.b-green .bar>div{background:var(--green);} .stat.b-orange .bar>div{background:var(--orange);}
+  .focus{background:linear-gradient(135deg,#fff7ed,#fffbeb); border:1px solid #fed7aa;}
+  .focus h2{color:#9a3412;}
+  .focus ul{list-style:none;}
+  .focus li{padding:7px 10px; border-left:3px solid #fdba74; background:#fff; border-radius:0 8px 8px 0; margin-bottom:8px; font-size:14px;}
+  .focus li b{color:#c2410c;}
+  .focus li.done{opacity:.55;} .focus li.done b{color:var(--green);}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th,td{padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top;}
+  th{color:var(--muted); font-weight:600; font-size:12.5px; white-space:nowrap;}
+  select,textarea,input[type=text]{font:inherit; border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:#fff; color:var(--ink);}
+  select:focus,textarea:focus,input:focus{outline:2px solid #bfdbfe; border-color:var(--blue);}
+  textarea{width:100%; resize:vertical; min-height:44px;}
+  .pill{display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap;}
+  .pill.todo{background:var(--red-bg); color:var(--red);}
+  .pill.doing{background:var(--orange-bg); color:var(--orange);}
+  .pill.done{background:var(--green-bg); color:var(--green);}
+  .pill.w{background:#eef2ff; color:#4f46e5;}
+  .btn{border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:6px 12px; cursor:pointer; font-size:13px; transition:.15s;}
+  .btn:hover{border-color:var(--blue); color:var(--blue);}
+  .btn.primary{background:var(--blue); border-color:var(--blue); color:#fff;}
+  .btn.primary:hover{background:#1d4ed8;}
+  .btn.danger:hover{border-color:var(--red); color:var(--red);}
+  .btn.small{padding:3px 9px; font-size:12px;}
+  .ml{margin-left:8px;}
+  .mt{margin-top:10px;}
+  .muted{color:var(--muted); font-size:13px;}
+  .phase-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+  .phase-head .name{font-size:15px; font-weight:700;}
+  .phase-head .period{font-size:12px; color:var(--muted);}
+  .phase-bar{flex:1; min-width:120px; height:8px; background:#e8edf3; border-radius:999px; overflow:hidden;}
+  .phase-bar>div{height:100%; background:var(--green); border-radius:999px; transition:.3s;}
+  .task{display:flex; align-items:flex-start; gap:10px; padding:7px 6px; border-radius:8px;}
+  .task:hover{background:#f8fafc;}
+  .task input[type=checkbox]{margin-top:4px; width:16px; height:16px; accent-color:var(--green); cursor:pointer;}
+  .task .t-name{flex:1; font-size:14px;}
+  .task.done .t-name{text-decoration:line-through; color:var(--muted);}
+  .milestone{display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:8px;}
+  .milestone:hover{background:#f8fafc;}
+  .milestone .date{width:78px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;}
+  .milestone input[type=checkbox]{width:16px; height:16px; accent-color:var(--blue); cursor:pointer;}
+  .milestone .m-name{flex:1; font-size:14px;}
+  .milestone.done .m-name{color:var(--muted); text-decoration:line-through;}
+  .milestone .wk{font-size:11px; color:#4f46e5; background:#eef2ff; padding:1px 8px; border-radius:999px;}
+  .qa td textarea{min-height:34px;}
+  .qa .q{font-weight:600;}
+  details{font-size:13px;}
+  details summary{cursor:pointer; color:var(--muted); user-select:none; padding:2px 0;}
+  .foot{max-width:1080px; margin:10px auto; padding:0 28px; color:var(--muted); font-size:12px;}
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 20px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:.3s; z-index:99;}
+  .toast.show{opacity:1;}
+  .specbox{width:100%; font-family:ui-monospace,Consolas,monospace; font-size:13px;}
+  .hl{background:#fef9c3; border-radius:4px; padding:0 3px;}
+  @media (max-width:640px){ main{padding:0 12px;} header{padding:16px;} nav{padding:10px 12px 0;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ 30W 准谐振反激 × 《应用电磁学基础》 — 进度监督台</h1>
+  <div class="sub">2026-08-24 ～ 2026-12-31 ｜ 19 周 ｜ 数据自动保存在本浏览器（可导出备份）</div>
+  <div class="hdr-row">
+    <span class="hdr-pill">今日 <b id="hdr-today"></b></span>
+    <span class="hdr-pill">进度 <b id="hdr-week"></b></span>
+    <div class="bigbar" title="总体进度（书籍40% + 设计60%）"><div id="hdr-bar"></div></div>
+    <span class="hdr-pill">总体 <b id="hdr-pct">0%</b></span>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="overview" class="active">📊 总览</button>
+  <button data-tab="book">📖 书籍学习</button>
+  <button data-tab="design">🔧 设计任务</button>
+  <button data-tab="qa">❓ 问答日志</button>
+  <button data-tab="data">💾 数据</button>
+</nav>
+
+<main>
+
+<!-- ============ 总览 ============ -->
+<section id="tab-overview" class="tab active">
+  <div class="card">
+    <h2>🎯 项目规格 <span class="tag">（可直接修改，自动保存）</span></h2>
+    <textarea id="specs" class="specbox" rows="3"></textarea>
+  </div>
+
+  <div class="grid3">
+    <div class="stat b-green">
+      <div class="label">📖 书籍学习进度（权重 40%）</div>
+      <div class="num" id="st-book-num">0/10</div>
+      <div class="bar"><div id="st-book-bar"></div></div>
+    </div>
+    <div class="stat">
+      <div class="label">🔧 设计任务进度（权重 60%）</div>
+      <div class="num" id="st-design-num">0/0</div>
+      <div class="bar"><div id="st-design-bar"></div></div>
+    </div>
+    <div class="stat b-orange">
+      <div class="label">🗓️ 里程碑执行（19 周节奏）</div>
+      <div class="num" id="st-mile-num">0/19</div>
+      <div class="bar"><div id="st-mile-bar"></div></div>
+    </div>
+  </div>
+
+  <div class="card focus">
+    <h2>🔭 本周聚焦 <span class="tag" id="focus-week"></span></h2>
+    <ul id="focus-list"></ul>
+  </div>
+
+  <div class="card focus">
+    <h2>📅 每周周报 <span class="tag">周日打卡用：一键生成本周小结 + 下周预告</span></h2>
+    <div id="weekly-report"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+      <button class="btn primary" id="btn-checkin">✅ 本周打卡</button>
+      <button class="btn" id="btn-copy-report">📋 复制周报</button>
+    </div>
+    <p class="muted mt" id="checkin-info"></p>
+  </div>
+
+  <div class="card">
+    <h2>🗓️ 19 周里程碑 <span class="tag">（勾选 = 完成；周日的"打卡"）</span></h2>
+    <div id="milestone-list"></div>
+  </div>
+</section>
+
+<!-- ============ 书籍 ============ -->
+<section id="tab-book" class="tab">
+  <div class="card">
+    <h2>📖 《应用电磁学基础（第6版）》（Ulaby / 清华中译本）10 章</h2>
+    <p class="muted">状态：未开始 / 学习中 / 已完成。每章配一条笔记（≤1页，用自己的话）。星级=精读权重：★★★ 精读、★★ 重点、★ 泛读。</p>
+    <table>
+      <thead><tr><th style="width:34px">#</th><th>章节</th><th style="width:200px">重点</th><th style="width:110px">状态</th><th>笔记</th><th style="width:46px"></th></tr></thead>
+      <tbody id="book-tbody"></tbody>
+    </table>
+    <div class="mt"><button class="btn" id="book-add">＋ 添加章节</button></div>
+  </div>
+</section>
+
+<!-- ============ 设计 ============ -->
+<section id="tab-design" class="tab">
+  <div class="card">
+    <h2>🔧 30W QR 反激设计任务（8 个阶段）</h2>
+    <p class="muted">子任务打勾即完成。阶段笔记记录关键结论（计算值、选型结果、测试数据）。</p>
+    <div id="phase-list"></div>
+    <div class="mt"><button class="btn" id="phase-add">＋ 添加阶段</button></div>
+  </div>
+</section>
+
+<!-- ============ 问答 ============ -->
+<section id="tab-qa" class="tab">
+  <div class="card">
+    <h2>❓ 问答日志 <span class="tag">（看书/设计遇到不会的→来问我→把答案记在这里，防止"问过就忘"）</span></h2>
+    <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+      <input type="text" id="qa-filter" placeholder="🔍 搜索问题/解答…" style="flex:1; max-width:320px;">
+      <button class="btn primary" id="qa-add">＋ 记一条新问题</button>
+    </div>
+    <table class="qa">
+      <thead><tr><th style="width:90px">日期</th><th>问题</th><th>解答 / 结论</th><th style="width:100px">状态</th><th style="width:46px"></th></tr></thead>
+      <tbody id="qa-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 数据 ============ -->
+<section id="tab-data" class="tab">
+  <div class="card">
+    <h2>💾 数据管理</h2>
+    <p class="muted">所有数据自动保存在<b>本浏览器的 localStorage</b>（只在本机本浏览器有效）。建议每周日导出一次 JSON 备份，或换电脑时用"导入"迁移。<br>💡 <b>AI 协作提示</b>：把导出的 JSON 另存为 <code>E:\DSH\QR30W\docs\progress-backup.json</code>，AI 就能直接读取你的实时进度（章节/任务/里程碑/问答），回答问题时更精准、周日检查更省事。<br>📱 <b>手机/电脑共用</b>：通过 <code>start-progress-server.cmd</code> 启动局域网服务后，手机浏览器访问 <code>http://电脑IP:8000/</code>，进度自动保存到 <code>docs\progress.json</code>（手机、电脑、AI 三方共用同一份数据）。</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+      <button class="btn primary" id="data-export">⬇ 导出数据（JSON 备份）</button>
+      <button class="btn" id="data-import">⬆ 导入数据（恢复备份）</button>
+      <input type="file" id="data-file" accept=".json" style="display:none">
+      <button class="btn danger" id="data-reset">🗑 重置全部数据</button>
+    </div>
+    <div class="mt muted" id="data-meta"></div>
+  </div>
+  <div class="card">
+    <h2>📁 项目文件地图</h2>
+    <table>
+      <tr><td><code>E:\DSH\QR30W\PLAN.md</code></td><td>19 周完整作战计划（学习路线 / 设计分解 / 成本策略 / 风险预案）</td></tr>
+      <tr><td><code>E:\DSH\QR30W\progress-tracker.html</code></td><td>本监督台（双击打开）</td></tr>
+      <tr><td><code>E:\DSH\QR30W\context.md</code></td><td>项目大脑：AI 维护的决策/疑问/进展，跨会话上下文</td></tr>
+      <tr><td><code>E:\DSH\QR30W\references\</code></td><td>已解析的 PDF 资料（平面变压器设计手册 / Ulaby 目录等）</td></tr>
+      <tr><td><code>E:\DSH\QR30W\docs\</code></td><td>你的交付物：规格书 / 设计计算书 / 原理图 / 测试报告</td></tr>
+      <tr><td><code>E:\DSH\PDF ku\</code></td><td>8 本原始 PDF 资料</td></tr>
+    </table>
+  </div>
+</section>
+
+</main>
+<div class="foot">学习监督台 v1.0 ｜ 由 AI 生成并维护 ｜ 祝 19 周后交付：会理论、能设计、有样机、省成本 ✅</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 默认数据 ================= */
+const LS_KEY = "qr30w-progress-v1";
+const PROJ_START = new Date(2026, 7, 24); // 2026-08-24 周一
+const TOTAL_WEEKS = 19;
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+const DEFAULT = {
+  meta: { updated: null },
+  specs: "输入 85–265VAC / 50–60Hz　输出：5V / 1A（主反馈）+ 24V / 1A（双路共 29W≈30W）\n拓扑：准谐振(QR)反激，谷底导通，满载变频~100–130kHz　控制IC：NCP1342（备选 UCC28600 / ICE2QR2280 / 国产）\n平面变压器：E22/6/16 planar，6层PCB绕组，2oz铜　效率目标 ≥85%（满载）　BOM ≤ ¥35（变压器 ≤ ¥15）\n保护：OVP/OCP/OTP/短路　EMI：传导 Class B 预扫　注：5V 为主反馈（TL431+光耦），24V 为从路（注意交叉调整率）",
+  book: [
+    {id:uid(), no:1, name:"第1章 导论：波与相量", stars:"★★", focus:"相量回顾 / 行波 / 电磁频谱", note:"电源分析的语言基础：相量、复数运算、正弦波表示", status:"todo", doneDate:""},
+    {id:uid(), no:2, name:"第2章 传输线", stars:"★★★", focus:"反射系数 / 驻波 / 史密斯圆图 / 瞬态", note:"栅极驱动振铃=传输线反射！EMI走线、输入线缆共模。2.12 弹射图", status:"todo", doneDate:""},
+    {id:uid(), no:3, name:"第3章 矢量分析", stars:"★★", focus:"坐标系 / 梯度 / 散度 / 旋度", note:"Maxwell 方程组的数学语法；高斯与斯托克斯定理", status:"todo", doneDate:""},
+    {id:uid(), no:4, name:"第4章 静电学", stars:"★★★", focus:"电场 / 电位 / 电容 / 介质 / 边界条件", note:"平面变压器层间电容（共模路径）、Y电容选值、安规绝缘(介质击穿)", status:"todo", doneDate:""},
+    {id:uid(), no:5, name:"第5章 静磁学", stars:"★★★", focus:"磁路 / 电感 / 互感 / 磁能 / 磁滞", note:"变压器与电感设计的物理根基：L、气隙、饱和 → 直接服务 W10 变压器设计", status:"todo", doneDate:""},
+    {id:uid(), no:6, name:"第6章 时变场的麦克斯韦方程组", stars:"★★★", focus:"法拉第定律 / 理想变压器 / 位移电流", note:"反激变压器的本质；位移电流 → 开关节点 dv/dt 共模传导", status:"todo", doneDate:""},
+    {id:uid(), no:7, name:"第7章 平面波的传播", stars:"★★★", focus:"有耗媒质 / 趋肤深度 / 坡印廷矢量", note:"趋肤深度 δ≈66/√f(mm) → 绕组AC损耗、PCB铜厚选择；能量在电磁场中传输", status:"todo", doneDate:""},
+    {id:uid(), no:8, name:"第8章 波的反射与透射", stars:"★★", focus:"分界面 / 波导 / 谐振腔", note:"EMI滤波器阻抗失配；谐振腔Q值 → 漏感-分布电容谐振的损耗视角", status:"todo", doneDate:""},
+    {id:uid(), no:9, name:"第9章 辐射与天线", stars:"★★", focus:"偶极子 / 方向性 / 弗里斯公式", note:"EMI辐射机理：开关回路=环路天线，共模电流=单极天线", status:"todo", doneDate:""},
+    {id:uid(), no:10, name:"第10章 卫星通信系统及雷达传感器", stars:"★", focus:"系统应用两例（泛读）", note:"整机=子系统集成，系统思维；压缩为 2h 泛读", status:"todo", doneDate:""}
+  ],
+  design: [
+    {id:uid(), name:"P0 需求与规格定义", period:"W1 (08/24–08/30)", note:"", tasks:[
+      {id:uid(), name:"确定输入/输出规格、效率/成本/尺寸目标", done:false},
+      {id:uid(), name:"输出规格书 v1（存 docs\\）", done:false}
+    ]},
+    {id:uid(), name:"P1 反激与 QR 理论", period:"W2–W5", note:"与书第5-6章同步：用麦克斯韦语言理解反激", tasks:[
+      {id:uid(), name:"反激 CCM/DCM/BCM 工作原理与关键波形", done:false},
+      {id:uid(), name:"QR 谷底导通原理、变频(PFM)特性、谷底锁定", done:false},
+      {id:uid(), name:"反激基本方程：匝比、Lp、峰值电流、MOS/二极管应力", done:false},
+      {id:uid(), name:"损耗分布（导通/开关/磁芯/次级）与效率预算", done:false}
+    ]},
+    {id:uid(), name:"P2 平面变压器设计 ⭐核心", period:"W10–W13", note:"按 Ferroxcube 手册流程：热约束→Bpeak→匝数→层叠→温升校核", tasks:[
+      {id:uid(), name:"磁芯选型对比（E22/6/16 planar 与国产等效，单价/供货）", done:false},
+      {id:uid(), name:"匝数与气隙计算：Np/Ns、Lp、Bpeak（热约束法）", done:false},
+      {id:uid(), name:"PCB绕组层叠：6层、2oz、初级三明治交错、层间绝缘≥400µm", done:false},
+      {id:uid(), name:"漏感与分布电容折中分析", done:false},
+      {id:uid(), name:"趋肤/邻近效应评估（δ@120kHz≈0.19mm，2oz OK）", done:false},
+      {id:uid(), name:"损耗与温升预算（Pcore=Pcu≈ΔT/Rth，ΔT≤40°C）", done:false},
+      {id:uid(), name:"设计计算书 v1→v2 评审定稿（docs\\transformer-design.md）", done:false}
+    ]},
+    {id:uid(), name:"P3 主电路与反馈", period:"W12–W14", note:"", tasks:[
+      {id:uid(), name:"输入 EMI 滤波（共模电感+差模+Y电容，成本敏感）", done:false},
+      {id:uid(), name:"整流桥与输入电容计算（保持时间/纹波）", done:false},
+      {id:uid(), name:"功率管、栅极驱动电阻（配合第2章振铃知识）、RCD钳位", done:false},
+      {id:uid(), name:"QR 谷底检测电路（辅助绕组+分压）", done:false},
+      {id:uid(), name:"次级整流（肖特基 60–100V）与输出滤波", done:false},
+      {id:uid(), name:"TL431+光耦环路补偿（增益≥10dB / 相位≥45°）", done:false},
+      {id:uid(), name:"保护功能：OVP/OCP/OTP/短路", done:false}
+    ]},
+    {id:uid(), name:"P4 控制 IC 选型", period:"W6–W7", note:"", tasks:[
+      {id:uid(), name:"NCP1342 datasheet 精读（谷底检测/锁定/频率折返/软启动）", done:false},
+      {id:uid(), name:"备选对比表：UCC28600 / ICE2QR2280 / 国产（价格/供货/文档）", done:false},
+      {id:uid(), name:"定稿并锁定采购渠道", done:false}
+    ]},
+    {id:uid(), name:"P5 原理图与 PCB", period:"W14–W16", note:"11月底前下单打样！", tasks:[
+      {id:uid(), name:"原理图绘制与自查清单", done:false},
+      {id:uid(), name:"安规间距：初次级爬电≥6.4mm、绕组层间≥400µm", done:false},
+      {id:uid(), name:"平面变压器绕组整合进 PCB（与主板合板省成本）", done:false},
+      {id:uid(), name:"热设计：功率管散热、变压器热路径、铺铜", done:false},
+      {id:uid(), name:"布局走线：开关回路最小化（EMI）、驱动走线、传感走线", done:false},
+      {id:uid(), name:"下单打样（PCB + 磁芯 + 器件）", done:false}
+    ]},
+    {id:uid(), name:"P6 调试与测试", period:"W16–W18", note:"", tasks:[
+      {id:uid(), name:"首次上电安全流程（调压器限流→空载→轻载→满载）", done:false},
+      {id:uid(), name:"波形验证：Vds谷底锁定、MOS应力≤600V、次级应力、振铃处理", done:false},
+      {id:uid(), name:"负载/输入调整率、动态响应（10%–100%阶跃）", done:false},
+      {id:uid(), name:"效率矩阵：85/115/230/265V × 25%/50%/75%/100%", done:false},
+      {id:uid(), name:"保护功能逐项验证", done:false},
+      {id:uid(), name:"温升测试（磁芯≤100°C、MOS≤110°C）", done:false}
+    ]},
+    {id:uid(), name:"P7 总结与成本", period:"W18–W19", note:"", tasks:[
+      {id:uid(), name:"测试报告：效率曲线/调整率/温升/EMI预扫", done:false},
+      {id:uid(), name:"BOM 成本表（单件/批量价差）与降本建议", done:false},
+      {id:uid(), name:"设计报告（规格→理论→计算→实现→测试→结论）", done:false},
+      {id:uid(), name:"全书知识点 × 样机现象对照复盘（学完验收）", done:false}
+    ]}
+  ],
+  milestones: [
+    {id:uid(), wk:1,  date:"08-30", name:"规格书 v1 定稿；书第1章完成", done:false},
+    {id:uid(), wk:2,  date:"09-06", name:"反激 CCM/DCM/QR 模式理解；书第2章（传输线）完成", done:false},
+    {id:uid(), wk:3,  date:"09-13", name:"书第3章（矢量分析）完成", done:false},
+    {id:uid(), wk:4,  date:"09-20", name:"书第4章（静电学→层间电容/安规）完成", done:false},
+    {id:uid(), wk:5,  date:"09-27", name:"书第5章（静磁学→电感/磁路）完成", done:false},
+    {id:uid(), wk:6,  date:"10-04", name:"书第6章（时变场→法拉第/变压器）完成；国庆机动", done:false},
+    {id:uid(), wk:7,  date:"10-11", name:"控制 IC 选型对比表定稿（NCP1342 等）", done:false},
+    {id:uid(), wk:8,  date:"10-18", name:"书第7章前半（无耗平面波）；QR 控制细节理解", done:false},
+    {id:uid(), wk:9,  date:"10-25", name:"阶段A复盘：用书知识解释反激波形（期中自测）", done:false},
+    {id:uid(), wk:10, date:"11-01", name:"平面变压器设计计算书 v1（磁芯/匝数/气隙/Bpeak）", done:false},
+    {id:uid(), wk:11, date:"11-08", name:"绕组层叠方案定稿（漏感↔分布电容折中）；书第7章后半", done:false},
+    {id:uid(), wk:12, date:"11-15", name:"原理图完成并自查评审；书第8章前半", done:false},
+    {id:uid(), wk:13, date:"11-22", name:"环路补偿计算完成；书第8章后半（波导/谐振腔）", done:false},
+    {id:uid(), wk:14, date:"11-29", name:"PCB 布局完成并下单打样；书第9章前半", done:false},
+    {id:uid(), wk:15, date:"12-06", name:"样件到货、焊接完成；书第9章后半", done:false},
+    {id:uid(), wk:16, date:"12-13", name:"首次上电与基本功能调试（波形/负载/调整率）", done:false},
+    {id:uid(), wk:17, date:"12-20", name:"效率/温升测试 + EMI 预扫；书第10章", done:false},
+    {id:uid(), wk:18, date:"12-27", name:"优化迭代 + 成本核算表 + 保护验证", done:false},
+    {id:uid(), wk:19, date:"12-31", name:"设计报告 + 全书复盘，2026 收官 🎉", done:false}
+  ],
+  qa: []
+};
+
+/* ================= 状态 ================= */
+const serverMode = location.protocol.startsWith("http");
+let state = loadLocal();
+
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const s = JSON.parse(raw); return mergeState(s); }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+function mergeState(s){
+  return Object.assign({}, DEFAULT, s, {book:s.book||DEFAULT.book, design:s.design||DEFAULT.design, milestones:s.milestones||DEFAULT.milestones, qa:s.qa||[]});
+}
+function save(){
+  state.meta.updated = new Date().toISOString();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  if(serverMode){
+    try{ fetch("/api/state", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(state)}).catch(()=>{}); }catch(e){}
+  }
+}
+async function syncFromServer(){
+  if(!serverMode) return;
+  try{
+    const r = await fetch("/api/state");
+    const j = await r.json();
+    if(j && j.empty !== true && j.book && j.milestones){
+      state = mergeState(j);
+      save();
+      renderAll();
+      toast("已同步服务器数据（手机/电脑共用一份进度）");
+    }
+  }catch(e){
+    /* 云端静态托管无 /api/state：降级为纯本地模式（localStorage），不再尝试 */
+    serverMode = false;
+  }
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stTxt = s => ({todo:"未开始", doing:"学习中", done:"已完成"}[s]||"未开始");
+const stCls = s => "pill " + ({todo:"todo", doing:"doing", done:"done"}[s]||"todo");
+
+/* ================= 工具 ================= */
+function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function weekIndex(){
+  const now = new Date(); now.setHours(0,0,0,0);
+  const days = Math.floor((now - PROJ_START)/86400000);
+  return Math.min(TOTAL_WEEKS, Math.max(1, Math.floor(days/7)+1));
+}
+function pct(n,d){ return d===0?0:Math.round(n/d*100); }
+
+/* ================= 渲染 ================= */
+function renderAll(){
+  renderHeader(); renderOverview(); renderBook(); renderDesign(); renderQA(); renderData(); renderWeekly();
+}
+function renderWeekly(){
+  const wk = weekIndex();
+  const cur = state.milestones[wk-1];
+  const doneThisWeek = cur ? cur.done : false;
+  const doneCount = state.milestones.filter(m=>m.done).length;
+  const next = state.milestones.find(m=>!m.done);
+  const nb = state.book.find(c=>c.status!=="done");
+  const nd = state.design.find(ph=>ph.tasks.some(t=>!t.done));
+  document.getElementById("weekly-report").innerHTML = `
+    <div style="font-size:14px; line-height:1.9;">
+      <b>本周（第 ${wk} 周）：</b>${cur?esc(cur.name):"收官周 🏁"}　<span class="pill ${doneThisWeek?"done":"doing"}">${doneThisWeek?"✅ 已完成":"⬜ 未完成"}</span><br>
+      <b>里程碑总进度：</b>${doneCount} / ${state.milestones.length}<br>
+      <b>下周预告：</b>${next?("第 "+next.wk+" 周 · "+esc(next.name)+"（"+next.date+"）"):"全部完成 🎉"}<br>
+      <b>进行中的学习：</b>${nb?esc(nb.name+"（"+nb.stars+"）"):"已全部完成 ✅"}<br>
+      <b>进行中的设计：</b>${nd?(esc(nd.name)+" → "+esc(nd.tasks.find(t=>!t.done).name)):"已全部完成 ✅"}
+    </div>`;
+  const ci = state.lastCheckin;
+  const ciInfo = document.getElementById("checkin-info");
+  if(ci){
+    const ds = daysSince(ci);
+    ciInfo.innerHTML = "上次打卡：" + new Date(ci).toLocaleString() + "（" + ds + " 天前）" + (ds>7?' <span class="pill todo">⚠️ 超过一周未打卡</span>':"");
+  } else {
+    ciInfo.textContent = "还没打过卡。每周日点一下「本周打卡」按钮，我就能确认你的节奏。";
+  }
+}
+function daysSince(iso){
+  return Math.max(0, Math.floor((new Date() - new Date(iso))/86400000));
+}
+function buildReportText(){
+  const wk = weekIndex();
+  const cur = state.milestones[wk-1];
+  const doneM = state.milestones.filter(m=>m.done).map(m=>"  ✅ 第"+m.wk+"周 "+m.name).join("\n");
+  const next = state.milestones.find(m=>!m.done);
+  const nb = state.book.find(c=>c.status!=="done");
+  const nd = state.design.find(ph=>ph.tasks.some(t=>!t.done));
+  return `【QR30W 周报 · 第${wk}周 · ${todayStr()}】
+本周里程碑：${cur?cur.name:"（收官周）"}　${cur&&cur.done?"✅ 已完成":"⬜ 未完成"}
+里程碑总进度：${state.milestones.filter(m=>m.done).length}/${state.milestones.length}
+已完成里程碑：
+${doneM||"  （暂无）"}
+下周预告：${next?("第"+next.wk+"周 "+next.name+"（"+next.date+"）"):"全部完成 🎉"}
+学习中：${nb?nb.name:"✅ 全部完成"}
+设计中：${nd?(nd.name+" → "+nd.tasks.find(t=>!t.done).name):"✅ 全部完成"}
+— 来自 30W QR反激进度监督台`;
+}
+function renderHeader(){
+  document.getElementById("hdr-today").textContent = todayStr();
+  const wk = weekIndex();
+  document.getElementById("hdr-week").innerHTML = `第 <b>${wk}</b> / ${TOTAL_WEEKS} 周`;
+  const b = bookProgress(), d = designProgress();
+  const total = Math.round(b.p*0.4 + d.p*0.6);
+  document.getElementById("hdr-pct").textContent = total + "%";
+  document.getElementById("hdr-bar").style.width = total + "%";
+}
+function bookProgress(){
+  const all = state.book.length, done = state.book.filter(c=>c.status==="done").length;
+  return {n:done, t:all, p:pct(done,all)};
+}
+function designProgress(){
+  let all=0, done=0;
+  state.design.forEach(ph=>ph.tasks.forEach(t=>{all++; if(t.done) done++;}));
+  return {n:done, t:all, p:pct(done,all)};
+}
+function mileProgress(){
+  const done = state.milestones.filter(m=>m.done).length;
+  return {n:done, t:state.milestones.length, p:pct(done,state.milestones.length)};
+}
+function renderOverview(){
+  const b=bookProgress(), d=designProgress(), m=mileProgress();
+  document.getElementById("st-book-num").textContent = `${b.n}/${b.t}`;
+  document.getElementById("st-book-bar").style.width = b.p+"%";
+  document.getElementById("st-design-num").textContent = `${d.n}/${d.t}`;
+  document.getElementById("st-design-bar").style.width = d.p+"%";
+  document.getElementById("st-mile-num").textContent = `${m.n}/${m.t}`;
+  document.getElementById("st-mile-bar").style.width = m.p+"%";
+  document.getElementById("specs").value = state.specs;
+
+  const wk = weekIndex();
+  document.getElementById("focus-week").textContent = `第${wk}周 · ${wk===19?"收官周":"本周里程碑："+(state.milestones[wk-1]||{}).date}`;
+  const items = [];
+  const cur = state.milestones[wk-1];
+  if(cur) items.push({txt:`里程碑：${cur.name}`, done:cur.done});
+  const nb = state.book.find(c=>c.status!=="done");
+  if(nb) items.push({txt:`书籍：${nb.name}（${nb.stars}）→ ${nb.focus}`, done:false});
+  else items.push({txt:"书籍：10 章全部完成 ✅", done:true});
+  const nd = state.design.find(ph=>ph.tasks.some(t=>!t.done));
+  if(nd){ const t=nd.tasks.find(t=>!t.done); items.push({txt:`设计：${nd.name} → ${t.name}`, done:false}); }
+  else items.push({txt:"设计：全部任务完成 ✅", done:true});
+  document.getElementById("focus-list").innerHTML = items.map(i=>`<li class="${i.done?"done":""}"><b>${esc(i.txt.split("：")[0])}：</b>${esc(i.txt.split("：").slice(1).join("："))}</li>`).join("");
+
+  document.getElementById("milestone-list").innerHTML = state.milestones.map(m=>`
+    <div class="milestone ${m.done?"done":""}">
+      <input type="checkbox" data-act="mile" data-id="${m.id}" ${m.done?"checked":""}>
+      <span class="wk">W${m.wk}</span>
+      <span class="date">${m.date}</span>
+      <span class="m-name">${esc(m.name)}</span>
+    </div>`).join("");
+}
+function renderBook(){
+  document.getElementById("book-tbody").innerHTML = state.book.map(c=>`
+    <tr>
+      <td>${c.no}</td>
+      <td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.stars)} ｜ ${esc(c.focus)}</span>${c.doneDate?`<br><span class="pill done">完成于 ${esc(c.doneDate)}</span>`:""}</td>
+      <td><select data-act="bstatus" data-id="${c.id}">
+        <option value="todo" ${c.status==="todo"?"selected":""}>未开始</option>
+        <option value="doing" ${c.status==="doing"?"selected":""}>学习中</option>
+        <option value="done" ${c.status==="done"?"selected":""}>已完成</option>
+      </select></td>
+      <td><textarea rows="2" data-act="bnote" data-id="${c.id}" placeholder="本章笔记…">${esc(c.note)}</textarea></td>
+      <td><button class="btn small danger" data-act="bdel" data-id="${c.id}">删</button></td>
+    </tr>`).join("");
+}
+function renderDesign(){
+  document.getElementById("phase-list").innerHTML = state.design.map((ph,i)=>{
+    const all=ph.tasks.length, done=ph.tasks.filter(t=>t.done).length, p=pct(done,all);
+    return `<div class="card">
+      <div class="phase-head">
+        <span class="name">${esc(ph.name)}</span>
+        <span class="period">${esc(ph.period)}</span>
+        <span class="pill ${p===100?"done":(p>0?"doing":"todo")}">${done}/${all}</span>
+        <div class="phase-bar"><div style="width:${p}%"></div></div>
+        <button class="btn small danger" data-act="pdel" data-id="${ph.id}">删阶段</button>
+      </div>
+      <div>
+        ${ph.tasks.map(t=>`
+          <div class="task ${t.done?"done":""}">
+            <input type="checkbox" data-act="task" data-pid="${ph.id}" data-id="${t.id}" ${t.done?"checked":""}>
+            <span class="t-name">${esc(t.name)}</span>
+            <button class="btn small danger" data-act="tdel" data-pid="${ph.id}" data-id="${t.id}">删</button>
+          </div>`).join("")}
+        <div class="mt" style="display:flex; gap:8px;">
+          <input type="text" data-act="tasknew" data-pid="${ph.id}" placeholder="新增子任务，回车添加…" style="flex:1">
+        </div>
+        <details class="mt"><summary>阶段笔记（关键结论/计算值/选型结果）</summary>
+          <textarea rows="3" data-act="pnote" data-id="${ph.id}" placeholder="P${i} 阶段的结论…">${esc(ph.note)}</textarea>
+        </details>
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderQA(){
+  const f = (document.getElementById("qa-filter").value||"").trim().toLowerCase();
+  const rows = state.qa.filter(q=>!f || q.question.toLowerCase().includes(f) || q.answer.toLowerCase().includes(f));
+  document.getElementById("qa-tbody").innerHTML = rows.length ? rows.map(q=>`
+    <tr>
+      <td class="muted">${esc(q.date)}</td>
+      <td><textarea rows="2" data-act="qquestion" data-id="${q.id}">${esc(q.question)}</textarea></td>
+      <td><textarea rows="2" data-act="qanswer" data-id="${q.id}" placeholder="解答 / 结论…">${esc(q.answer)}</textarea></td>
+      <td><select data-act="qstatus" data-id="${q.id}">
+        <option value="pending" ${q.status==="pending"?"selected":""}>待解答</option>
+        <option value="done" ${q.status==="done"?"selected":""}>已解答</option>
+        <option value="archive" ${q.status==="archive"?"selected":""}>已归档</option>
+      </select></td>
+      <td><button class="btn small danger" data-act="qdel" data-id="${q.id}">删</button></td>
+    </tr>`).join("") : `<tr><td colspan="5" class="muted" style="text-align:center">暂无记录。遇到问题随时来问，我会帮你把结论记到这里。</td></tr>`;
+}
+function renderData(){
+  const kb = (localStorage.getItem(LS_KEY)||"").length/1024;
+  document.getElementById("data-meta").textContent = state.meta.updated
+    ? `上次保存：${new Date(state.meta.updated).toLocaleString()} ｜ 数据大小：${kb.toFixed(1)} KB ｜ 问答记录：${state.qa.length} 条`
+    : "尚未保存过。";
+}
+
+/* ================= 交互 ================= */
+document.querySelectorAll("nav button").forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll("section.tab").forEach(s=>s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+  };
+});
+
+document.getElementById("specs").addEventListener("input", e=>{ state.specs=e.target.value; save(); });
+
+document.getElementById("book-add").onclick = ()=>{
+  const no = state.book.length+1;
+  state.book.push({id:uid(), no, name:`第${no}章 自定义章节`, stars:"★★", focus:"自定义", note:"", status:"todo", doneDate:""});
+  save(); renderBook();
+};
+
+document.getElementById("phase-add").onclick = ()=>{
+  state.design.push({id:uid(), name:"新阶段", period:"W?", note:"", tasks:[]});
+  save(); renderDesign();
+};
+
+document.getElementById("qa-add").onclick = ()=>{
+  state.qa.unshift({id:uid(), date:todayStr(), question:"新问题…", answer:"", status:"pending"});
+  save(); renderQA();
+};
+document.getElementById("qa-filter").addEventListener("input", renderQA);
+
+document.getElementById("data-export").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `QR30W进度备份-${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+  toast("已导出备份文件 ✅");
+};
+document.getElementById("data-import").onclick = ()=>document.getElementById("data-file").click();
+document.getElementById("data-file").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const s = JSON.parse(r.result);
+      if(!s.book || !s.design || !s.milestones) throw new Error("bad");
+      state = Object.assign({}, DEFAULT, s, {book:s.book, design:s.design, milestones:s.milestones, qa:s.qa||[]});
+      save(); renderAll(); toast("导入成功 ✅");
+    }catch(err){ toast("导入失败：文件格式不正确 ❌"); }
+  };
+  r.readAsText(f); e.target.value="";
+});
+document.getElementById("data-reset").onclick = ()=>{
+  if(confirm("确定清空全部进度数据？此操作不可恢复（可先导出备份）。")){
+    state = JSON.parse(JSON.stringify(DEFAULT));
+    save(); renderAll(); toast("已重置为初始计划");
+  }
+};
+
+document.getElementById("btn-checkin").onclick = ()=>{
+  state.lastCheckin = new Date().toISOString();
+  save(); renderWeekly(); toast("打卡成功 ✅ 每周日记得打卡，我会核对里程碑");
+};
+document.getElementById("btn-copy-report").onclick = ()=>{
+  const txt = buildReportText();
+  const done = ()=>{
+    toast("周报已复制，粘贴到聊天发给我即可 📋");
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt));
+  } else fallbackCopy(txt);
+};
+function fallbackCopy(txt){
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("周报已复制 📋"); }catch(e){ toast("复制失败，请手动选择复制"); }
+  document.body.removeChild(ta);
+}
+
+document.addEventListener("change", e=>{
+  const el = e.target, act = el.dataset.act;
+  if(!act) return;
+  if(act==="mile"){
+    const m = state.milestones.find(x=>x.id===el.dataset.id);
+    if(m){ m.done = el.checked; save(); renderHeader(); renderOverview(); }
+  }else if(act==="task"){
+    const ph = state.design.find(x=>x.id===el.dataset.pid);
+    const t = ph && ph.tasks.find(x=>x.id===el.dataset.id);
+    if(t){ t.done = el.checked; save(); renderHeader(); renderDesign(); }
+  }else if(act==="bstatus"){
+    const c = state.book.find(x=>x.id===el.dataset.id);
+    if(c){ c.status = el.value; if(el.value==="done" && !c.doneDate) c.doneDate = todayStr(); if(el.value!=="done") c.doneDate=""; save(); renderHeader(); renderBook(); }
+  }else if(act==="qstatus"){
+    const q = state.qa.find(x=>x.id===el.dataset.id);
+    if(q){ q.status = el.value; save(); renderQA(); }
+  }
+});
+
+document.addEventListener("input", e=>{
+  const el = e.target, act = el.dataset.act;
+  if(!act) return;
+  if(act==="bnote"){
+    const c = state.book.find(x=>x.id===el.dataset.id); if(c){ c.note=el.value; save(); }
+  }else if(act==="pnote"){
+    const ph = state.design.find(x=>x.id===el.dataset.id); if(ph){ ph.note=el.value; save(); }
+  }else if(act==="qquestion"){
+    const q = state.qa.find(x=>x.id===el.dataset.id); if(q){ q.question=el.value; save(); }
+  }else if(act==="qanswer"){
+    const q = state.qa.find(x=>x.id===el.dataset.id); if(q){ q.answer=el.value; save(); }
+  }
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="Enter" && e.target.dataset && e.target.dataset.act==="tasknew"){
+    const v = e.target.value.trim(); if(!v) return;
+    const ph = state.design.find(x=>x.id===e.target.dataset.pid);
+    if(ph){ ph.tasks.push({id:uid(), name:v, done:false}); save(); renderDesign(); }
+    e.target.value="";
+  }
+});
+
+document.addEventListener("click", e=>{
+  const el = e.target.closest("button[data-act]"); if(!el) return;
+  const act = el.dataset.act;
+  if(act==="bdel"){
+    state.book = state.book.filter(c=>c.id!==el.dataset.id);
+    state.book.forEach((c,i)=>c.no=i+1);
+    save(); renderBook();
+  }else if(act==="pdel"){
+    if(!confirm("删除该阶段及其所有子任务？")) return;
+    state.design = state.design.filter(p=>p.id!==el.dataset.id);
+    save(); renderDesign();
+  }else if(act==="tdel"){
+    const ph = state.design.find(x=>x.id===el.dataset.pid);
+    if(ph) ph.tasks = ph.tasks.filter(t=>t.id!==el.dataset.id);
+    save(); renderDesign();
+  }else if(act==="qdel"){
+    state.qa = state.qa.filter(q=>q.id!==el.dataset.id);
+    save(); renderQA();
+  }
+});
+
+/* ================= 启动 ================= */
+renderAll();
+syncFromServer();
+</script>
+</body>
+</html>
